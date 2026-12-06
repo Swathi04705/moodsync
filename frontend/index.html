@@ -1,216 +1,1221 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <title>MoodSync</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoodSync — Find Your Frequency</title>
 
-  <style>
-    body {
-      font-family: 'Segoe UI', sans-serif;
-      text-align: center;
-      padding-top: 60px;
-      color: white;
-      background: linear-gradient(-45deg, #121212, #1e1e1e, #2c2c2c, #121212);
-      background-size: 400% 400%;
-      animation: gradientMove 15s ease infinite;
-      transition: background 0.5s ease;
-    }
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@1,500&display=swap');
 
-    @keyframes gradientMove {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
+:root {
+  --bg: #0b0b0e;
+  --panel: #151519;
+  --muted: #85858f;
+  --white: #f5f3f0;
+  --accent: #c4a1ff;
+  --pink: #ff9dbb;
+  --line: rgba(255,255,255,.09);
+}
 
-    input {
-      padding: 12px;
-      width: 280px;
-      border-radius: 25px;
-      border: none;
-      background: rgba(255,255,255,0.1);
-      color: white;
-      backdrop-filter: blur(10px);
-      outline: none;
-      margin-right: 8px;
-    }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-    input::placeholder {
-      color: rgba(255,255,255,0.6);
-    }
+body {
+  background: var(--bg);
+  color: var(--white);
+  font-family: 'DM Sans', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 125px;
+}
 
-    button {
-      padding: 10px 20px;
-      margin: 8px;
-      border-radius: 30px;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      background: rgba(255,255,255,0.1);
-      color: white;
-      backdrop-filter: blur(10px);
-      transition: all 0.3s ease;
-    }
+button, input { font: inherit; }
+button { cursor: pointer; }
 
-    button:hover {
-      transform: scale(1.1);
-      box-shadow: 0 0 15px rgba(255,255,255,0.6);
-    }
+.ambient {
+  position: fixed;
+  width: 550px;
+  height: 550px;
+  border-radius: 50%;
+  filter: blur(130px);
+  opacity: .13;
+  pointer-events: none;
+  z-index: -1;
+  transition: background 1s;
+}
 
-    .card {
-      margin-top: 30px;
-      padding: 25px;
-      border-radius: 20px;
-      background: rgba(255,255,255,0.1);
-      backdrop-filter: blur(15px);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.4);
-      display: inline-block;
-      width: 320px;
-      animation: fadeIn 0.4s ease-in-out;
-    }
+.ambient.one {
+  background: #9d63ff;
+  top: -250px;
+  left: -180px;
+}
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(15px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+.ambient.two {
+  background: #ed6d9c;
+  bottom: -350px;
+  right: -150px;
+}
 
-    audio {
-      margin-top: 15px;
-      width: 100%;
-    }
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -1;
+}
 
-    .loader {
-      margin-top: 20px;
-      border: 4px solid rgba(255,255,255,0.2);
-      border-top: 4px solid white;
-      border-radius: 50%;
-      width: 35px;
-      height: 35px;
-      animation: spin 1s linear infinite;
-      display: inline-block;
-    }
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: white;
+  border-radius: 50%;
+  opacity: .25;
+  animation: floatUp linear infinite;
+}
 
-    @keyframes spin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-  </style>
+@keyframes floatUp {
+  from { transform: translateY(100vh); opacity: 0; }
+  15% { opacity: .3; }
+  85% { opacity: .2; }
+  to { transform: translateY(-10vh); opacity: 0; }
+}
+
+.navbar {
+  max-width: 1320px;
+  margin: auto;
+  padding: 28px 6%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -1.3px;
+}
+
+.logo span { color: var(--accent); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8ce6ae;
+  box-shadow: 0 0 12px #8ce6ae;
+  animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+  50% { opacity: .4; transform: scale(.7); }
+}
+
+.container {
+  max-width: 1320px;
+  margin: auto;
+  padding: 75px 6% 40px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 50px;
+  align-items: center;
+  margin-bottom: 75px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  margin-bottom: 23px;
+}
+
+h1 {
+  font-size: clamp(48px, 7vw, 91px);
+  line-height: .99;
+  letter-spacing: -5px;
+  font-weight: 700;
+}
+
+h1 .italic {
+  font-family: 'Playfair Display', serif;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--accent);
+}
+
+.hero-description {
+  max-width: 430px;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 25px;
+  font-size: 15px;
+}
+
+.hero-art {
+  height: 350px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.orbit {
+  width: 280px;
+  height: 280px;
+  border: 1px solid rgba(196,161,255,.22);
+  border-radius: 50%;
+  position: absolute;
+  animation: rotate 22s linear infinite;
+}
+
+.orbit::before, .orbit::after {
+  content: '';
+  position: absolute;
+  border: 1px solid rgba(255,157,187,.17);
+  border-radius: 50%;
+}
+
+.orbit::before { inset: 22px; }
+.orbit::after { inset: 48px; }
+
+@keyframes rotate {
+  to { transform: rotate(360deg); }
+}
+
+.vinyl {
+  width: 205px;
+  height: 205px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    #25222c 0px,
+    #25222c 3px,
+    #17151c 4px,
+    #17151c 6px
+  );
+  display: grid;
+  place-items: center;
+  box-shadow: 0 0 65px rgba(165,120,255,.22);
+  animation: vinyl 8s linear infinite;
+}
+
+.vinyl-center {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#c4a1ff,#f39fbe);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: #1b1424;
+}
+
+@keyframes vinyl {
+  to { transform: rotate(360deg); }
+}
+
+.float-note {
+  position: absolute;
+  font-size: 27px;
+  animation: bob 3s ease-in-out infinite;
+}
+
+.note-one { top: 32px; right: 30px; }
+.note-two { bottom: 30px; left: 28px; animation-delay: 1s; }
+
+@keyframes bob {
+  50% { transform: translateY(-13px) rotate(10deg); }
+}
+
+.section-label {
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 2.5px;
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.mood-section { margin-bottom: 65px; }
+
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 14px;
+}
+
+.mood-btn {
+  background: rgba(255,255,255,.025);
+  border: 1px solid var(--line);
+  color: var(--white);
+  border-radius: 13px;
+  padding: 22px 15px;
+  text-align: left;
+  transition: .3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.mood-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--mood-color);
+  opacity: 0;
+  transition: .3s;
+}
+
+.mood-btn:hover, .mood-btn.active {
+  border-color: var(--mood-color);
+  transform: translateY(-5px);
+  background: rgba(255,255,255,.06);
+}
+
+.mood-btn.active::after { opacity: .08; }
+
+.mood-emoji {
+  font-size: 25px;
+  display: block;
+  margin-bottom: 13px;
+  position: relative;
+  z-index: 1;
+}
+
+.mood-name {
+  font-size: 15px;
+  font-weight: 700;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+.mood-desc {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+  position: relative;
+  z-index: 1;
+}
+
+.text-section {
+  margin-bottom: 70px;
+}
+
+.input-wrap {
+  display: flex;
+  max-width: 760px;
+  background: rgba(255,255,255,.035);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  padding: 7px;
+  transition: .3s;
+}
+
+.input-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 25px rgba(196,161,255,.08);
+}
+
+#moodInput {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  padding: 15px;
+  color: white;
+  font-size: 14px;
+}
+
+#moodInput::placeholder { color: #77737f; }
+
+.discover-btn {
+  background: var(--accent);
+  color: #17101f;
+  border: none;
+  border-radius: 9px;
+  padding: 13px 22px;
+  font-weight: 800;
+  transition: .25s;
+}
+
+.discover-btn:hover {
+  background: #ddc8ff;
+  transform: scale(1.03);
+}
+
+.discover-btn:disabled { opacity: .5; cursor: wait; }
+
+.results-section { min-height: 260px; }
+
+.results-top {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.results-top h2 {
+  font-size: clamp(25px,4vw,37px);
+  letter-spacing: -1.5px;
+}
+
+.results-top p {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+}
+
+.track-count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.song-grid {
+  display: grid;
+  grid-template-columns: repeat(5,minmax(0,1fr));
+  gap: 17px;
+}
+
+.song-card {
+  min-width: 0;
+  padding: 12px;
+  background: rgba(255,255,255,.025);
+  border: 1px solid transparent;
+  border-radius: 13px;
+  animation: slideIn .55s both;
+  transition: .3s;
+}
+
+.song-card:hover {
+  background: rgba(255,255,255,.07);
+  border-color: var(--line);
+  transform: translateY(-7px);
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(22px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.cover-wrap {
+  aspect-ratio: 1;
+  position: relative;
+  overflow: hidden;
+  border-radius: 9px;
+  margin-bottom: 14px;
+  background: #25212e;
+}
+
+.cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform .6s;
+}
+
+.song-card:hover .cover { transform: scale(1.08); }
+
+.card-play {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: none;
+  background: var(--accent);
+  color: #1b1027;
+  font-size: 17px;
+  box-shadow: 0 4px 20px rgba(0,0,0,.4);
+  transition: .2s;
+}
+
+.card-play:hover { transform: scale(1.1); }
+
+.song-title {
+  font-size: 13px;
+  line-height: 1.5;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.artist {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.empty-state {
+  padding: 55px 20px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+  color: var(--muted);
+}
+
+.empty-state .big-icon {
+  font-size: 35px;
+  margin-bottom: 13px;
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px;
+  color: var(--muted);
+  gap: 15px;
+}
+
+.equalizer {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 35px;
+}
+
+.equalizer span {
+  width: 4px;
+  height: 10px;
+  background: var(--accent);
+  border-radius: 4px;
+  animation: equalize .65s ease-in-out infinite alternate;
+}
+
+.equalizer span:nth-child(2) { animation-delay: .2s; }
+.equalizer span:nth-child(3) { animation-delay: .4s; }
+.equalizer span:nth-child(4) { animation-delay: .1s; }
+.equalizer span:nth-child(5) { animation-delay: .3s; }
+
+@keyframes equalize {
+  to { height: 32px; }
+}
+
+.footer {
+  text-align: center;
+  margin-top: 85px;
+  padding: 25px;
+  color: #65616d;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+/* Persistent music player */
+
+.player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  min-height: 88px;
+  background: rgba(17,16,21,.94);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: 1fr 1.5fr 1fr;
+  align-items: center;
+  gap: 20px;
+  padding: 12px 5%;
+  z-index: 20;
+}
+
+.now-playing {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.now-cover {
+  width: 52px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #282330;
+}
+
+.now-info { min-width: 0; }
+
+.now-title {
+  font-size: 12px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.now-artist {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 5px;
+}
+
+.player-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.control-btn {
+  background: none;
+  border: none;
+  color: var(--white);
+  font-size: 19px;
+  transition: .2s;
+}
+
+.control-btn:hover { color: var(--accent); transform: scale(1.12); }
+
+.play-main {
+  width: 42px;
+  height: 42px;
+  background: var(--accent);
+  color: #17101f;
+  border-radius: 50%;
+  border: 0;
+  font-size: 17px;
+}
+
+.player-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 380px;
+  width: 100%;
+}
+
+.time {
+  font-size: 10px;
+  color: var(--muted);
+  min-width: 30px;
+}
+
+#progress {
+  flex: 1;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.volume-icon { color: var(--muted); font-size: 14px; }
+
+.player-hint {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+@media(max-width: 900px) {
+  .song-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .hero { grid-template-columns: 1fr .7fr; gap: 20px; }
+  .hero-art { transform: scale(.8); }
+  .player { grid-template-columns: 1fr 1fr; }
+  .player-right { display: none; }
+}
+
+@media(max-width: 600px) {
+  .navbar { padding: 20px 5%; }
+  .nav-right { font-size: 9px; letter-spacing: 1px; }
+  .container { padding: 45px 5%; }
+  .hero { grid-template-columns: 1fr; }
+  h1 { letter-spacing: -3px; }
+  .hero-art { height: 230px; transform: scale(.75); margin-top: -15px; }
+  .mood-grid { grid-template-columns: repeat(2,1fr); }
+  .input-wrap { flex-direction: column; }
+  .discover-btn { padding: 15px; }
+  .song-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  .results-top { align-items: start; flex-direction: column; }
+  .player { padding: 10px 4%; gap: 8px; grid-template-columns: 1fr auto; }
+  .player-controls { gap: 12px; }
+  .control-btn { font-size: 16px; }
+  .play-main { width: 37px; height: 37px; }
+  .now-cover { width: 43px; height: 43px; }
+  .player-hint { display: none; }
+}
+
+@media(prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <h1>🎧 MoodSync</h1>
-  <p>Music that matches your mood</p>
+<div class="ambient one" id="ambientOne"></div>
+<div class="ambient two"></div>
+<div class="particles" id="particles"></div>
 
-  <!-- AI Mood Input -->
-  <div style="margin-bottom:25px;">
-    <input 
-      type="text" 
-      id="moodInput" 
-      placeholder="what's going on??"
-    />
-    <button id="analyzeBtn">✨ Analyze</button>
+<nav class="navbar">
+  <div class="logo">Mood<span>Sync.</span> ♫</div>
+  <div class="nav-right">
+    <span class="live-dot"></span>
+    YOUR PERSONAL SOUNDTRACK
+  </div>
+</nav>
+
+<main class="container">
+
+  <section class="hero">
+    <div>
+      <p class="eyebrow">A SOUNDTRACK FOR EVERY FEELING</p>
+      <h1>Find your<br><span class="italic">frequency.</span></h1>
+      <p class="hero-description">
+        Some days need a little music. Some days need a lot.
+        Tell us where your mind is, and let's find your sound.
+      </p>
+    </div>
+
+    <div class="hero-art">
+      <div class="orbit"></div>
+      <div class="vinyl">
+        <div class="vinyl-center">♫</div>
+      </div>
+      <span class="float-note note-one">♪</span>
+      <span class="float-note note-two">♫</span>
+    </div>
+  </section>
+
+  <section class="mood-section">
+    <p class="section-label">01 — PICK YOUR VIBE</p>
+
+    <div class="mood-grid">
+      <button class="mood-btn" data-mood="happy"
+        style="--mood-color:#ffc56e">
+        <span class="mood-emoji">☀️</span>
+        <span class="mood-name">Happy</span>
+        <span class="mood-desc">Feel-good moments</span>
+      </button>
+
+      <button class="mood-btn" data-mood="calm"
+        style="--mood-color:#8ac8e8">
+        <span class="mood-emoji">🌙</span>
+        <span class="mood-name">Calm</span>
+        <span class="mood-desc">Slow down and breathe</span>
+      </button>
+
+      <button class="mood-btn" data-mood="energetic"
+        style="--mood-color:#ff987c">
+        <span class="mood-emoji">⚡</span>
+        <span class="mood-name">Energetic</span>
+        <span class="mood-desc">Turn up the energy</span>
+      </button>
+
+      <button class="mood-btn" data-mood="sad"
+        style="--mood-color:#b8a0ff">
+        <span class="mood-emoji">🌧️</span>
+        <span class="mood-name">Sad</span>
+        <span class="mood-desc">It's okay to feel</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="text-section">
+    <p class="section-label">02 — OR TELL US HOW YOU FEEL</p>
+
+    <div class="input-wrap">
+      <input
+        id="moodInput"
+        type="text"
+        placeholder="I'm feeling a little overwhelmed today..."
+        autocomplete="off"
+      >
+      <button class="discover-btn" id="analyzeBtn">
+        Discover my music ↗
+      </button>
+    </div>
+  </section>
+
+  <section class="results-section">
+    <div class="results-top">
+      <div>
+        <p class="section-label">YOUR PERSONAL MIX</p>
+        <h2 id="resultTitle">Waiting for your vibe.</h2>
+        <p id="resultSubtitle">Choose a mood to start listening.</p>
+      </div>
+      <span class="track-count" id="trackCount"></span>
+    </div>
+
+    <div id="result">
+      <div class="empty-state">
+        <div class="big-icon">♫</div>
+        Your next favourite song is waiting to be discovered.
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    MADE WITH ♡ AND MUSIC · MOODSYNC
+  </footer>
+
+</main>
+
+<!-- Persistent music player -->
+<div class="player">
+  <div class="now-playing">
+    <img class="now-cover" id="nowCover" alt="Album artwork">
+    <div class="now-info">
+      <div class="now-title" id="nowTitle">Nothing playing yet</div>
+      <div class="now-artist" id="nowArtist">Choose your soundtrack</div>
+    </div>
   </div>
 
-  <p style="opacity:0.7;">Or choose a mood manually</p>
-
-  <!-- Mood Buttons -->
-  <div>
-    <button data-mood="happy">😊 Happy</button>
-    <button data-mood="calm">😌 Calm</button>
-    <button data-mood="energetic">🚀 Energetic</button>
-    <button data-mood="sad">😔 Sad</button>
+  <div class="player-controls">
+    <button class="control-btn" id="previousBtn" title="Previous track">⏮</button>
+    <button class="play-main" id="playBtn" title="Play">▶</button>
+    <button class="control-btn" id="nextBtn" title="Next track">⏭</button>
   </div>
 
-  <div id="result"></div>
+  <div class="player-right">
+    <div class="progress-wrap">
+      <span class="time" id="currentTime">0:00</span>
+      <input type="range" id="progress" min="0" max="100" value="0">
+      <span class="time" id="duration">0:00</span>
+    </div>
+  </div>
+</div>
 
-  <script>
-    const buttons = document.querySelectorAll("[data-mood]");
-    const result = document.getElementById("result");
-    const analyzeBtn = document.getElementById("analyzeBtn");
-    const moodInput = document.getElementById("moodInput");
+<audio id="audioPlayer" preload="none"></audio>
 
-    const colors = {
-      happy: "#ffb703",
-      calm: "#8ecae6",
-      energetic: "#fb8500",
-      sad: "#6c757d"
-    };
+<script>
+const API_URL = "http://127.0.0.1:8000";
 
-    let songs = [];
-    let currentIndex = 0;
+const moodButtons = document.querySelectorAll("[data-mood]");
+const result = document.getElementById("result");
+const moodInput = document.getElementById("moodInput");
+const analyzeBtn = document.getElementById("analyzeBtn");
+const resultTitle = document.getElementById("resultTitle");
+const resultSubtitle = document.getElementById("resultSubtitle");
+const trackCount = document.getElementById("trackCount");
 
-    function displaySong() {
-      const song = songs[currentIndex];
+const audio = document.getElementById("audioPlayer");
+const playBtn = document.getElementById("playBtn");
+const progress = document.getElementById("progress");
 
-      result.innerHTML = `
-        <div class="card">
-          <h3>🎵 ${song.song}</h3>
-          <p>by ${song.artist}</p>
-          <audio controls autoplay>
-            <source src="${song.preview}" type="audio/mpeg">
-          </audio>
-          <div style="margin-top:15px;">
-            <button onclick="prevSong()">⬅️</button>
-            <button onclick="nextSong()">➡️</button>
-          </div>
-        </div>
-      `;
+const nowCover = document.getElementById("nowCover");
+const nowTitle = document.getElementById("nowTitle");
+const nowArtist = document.getElementById("nowArtist");
+
+let songs = [];
+let currentIndex = -1;
+let requestNumber = 0;
+
+const moodDetails = {
+  happy: {
+    title: "A little sunshine for you ☀️",
+    subtitle: "Good music. Better moments.",
+    color: "#ffc56e"
+  },
+  calm: {
+    title: "Take a breath. Slow down. 🌙",
+    subtitle: "A little peace for your mind.",
+    color: "#8ac8e8"
+  },
+  energetic: {
+    title: "Let's turn it all the way up ⚡",
+    subtitle: "Time to find your energy.",
+    color: "#ff987c"
+  },
+  sad: {
+    title: "For whatever you're feeling 🌧️",
+    subtitle: "Sometimes music understands.",
+    color: "#b8a0ff"
+  }
+};
+
+// Background particles
+const particles = document.getElementById("particles");
+
+for (let i = 0; i < 24; i++) {
+  const particle = document.createElement("span");
+  particle.className = "particle";
+  particle.style.left = Math.random() * 100 + "%";
+  particle.style.animationDuration = (10 + Math.random() * 18) + "s";
+  particle.style.animationDelay = (-Math.random() * 20) + "s";
+  particles.appendChild(particle);
+}
+
+// Basic rule-based mood classification
+function detectMood(text) {
+  const input = text.toLowerCase();
+
+  const keywords = {
+    sad: [
+      "sad", "lonely", "alone", "cry", "crying", "hurt",
+      "heartbroken", "heartbreak", "depressed", "upset",
+      "broken", "miss someone", "miss him", "miss her",
+      "down", "unhappy", "disappointed", "bad day"
+    ],
+    calm: [
+      "calm", "peace", "peaceful", "relax", "relaxed",
+      "stress", "stressed", "overwhelmed", "tired",
+      "sleepy", "anxious", "anxiety", "quiet",
+      "meditate", "rest", "exhausted"
+    ],
+    energetic: [
+      "gym", "workout", "hype", "energy", "energetic",
+      "motivation", "motivated", "excited", "powerful",
+      "pump", "dance", "party", "ready to go"
+    ],
+    happy: [
+      "happy", "great", "good", "amazing", "joy",
+      "joyful", "excited", "cheerful", "wonderful",
+      "awesome", "celebrate", "love", "positive"
+    ]
+  };
+
+  // Count keyword matches rather than using a default mood immediately.
+  const scores = {
+    sad: 0,
+    calm: 0,
+    energetic: 0,
+    happy: 0
+  };
+
+  for (const mood in keywords) {
+    keywords[mood].forEach(word => {
+      if (input.includes(word)) scores[mood]++;
+    });
+  }
+
+  const priority = ["sad", "calm", "energetic", "happy"];
+
+  let bestMood = null;
+  let bestScore = 0;
+
+  priority.forEach(mood => {
+    if (scores[mood] > bestScore) {
+      bestScore = scores[mood];
+      bestMood = mood;
+    }
+  });
+
+  return bestMood;
+}
+
+function showMessage(message) {
+  result.replaceChildren();
+
+  const box = document.createElement("div");
+  box.className = "empty-state";
+
+  const icon = document.createElement("div");
+  icon.className = "big-icon";
+  icon.textContent = "♫";
+
+  const text = document.createElement("p");
+  text.textContent = message;
+
+  box.append(icon, text);
+  result.appendChild(box);
+}
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+
+  const minutes = Math.floor(seconds / 60);
+  const remaining = Math.floor(seconds % 60);
+
+  return `${minutes}:${String(remaining).padStart(2, "0")}`;
+}
+
+function updatePlayerInfo(song) {
+  nowTitle.textContent = song.song || "Unknown track";
+  nowArtist.textContent = song.artist || "Unknown artist";
+
+  nowCover.src = song.artwork || "";
+  nowCover.alt = song.song || "Album artwork";
+}
+
+function updatePlayButtons() {
+  document.querySelectorAll(".card-play").forEach((button, index) => {
+    button.textContent =
+      index === currentIndex && !audio.paused ? "Ⅱ" : "▶";
+  });
+
+  playBtn.textContent = audio.paused ? "▶" : "Ⅱ";
+}
+
+async function playTrack(index) {
+  if (index < 0 || index >= songs.length) return;
+
+  const song = songs[index];
+
+  if (!song.preview) {
+    showMessage("This track does not have an audio preview.");
+    return;
+  }
+
+  currentIndex = index;
+  updatePlayerInfo(song);
+
+  if (audio.src !== song.preview) {
+    audio.src = song.preview;
+  }
+
+  try {
+    await audio.play();
+    updatePlayButtons();
+  } catch (error) {
+    console.error("Playback error:", error);
+    playBtn.textContent = "▶";
+    showMessage("Couldn't play this preview. Try another track.");
+  }
+
+  updatePlayButtons();
+}
+
+function createSongCard(song, index) {
+  const card = document.createElement("article");
+  card.className = "song-card";
+  card.style.animationDelay = `${index * 0.07}s`;
+
+  const coverWrap = document.createElement("div");
+  coverWrap.className = "cover-wrap";
+
+  const cover = document.createElement("img");
+  cover.className = "cover";
+  cover.src = song.artwork || "";
+  cover.alt = `${song.song || "Song"} album artwork`;
+  cover.loading = "lazy";
+
+  cover.onerror = () => {
+    cover.style.opacity = "0";
+  };
+
+  const button = document.createElement("button");
+  button.className = "card-play";
+  button.textContent = "▶";
+  button.title = "Play preview";
+  button.addEventListener("click", () => playTrack(index));
+
+  coverWrap.append(cover, button);
+
+  const title = document.createElement("h3");
+  title.className = "song-title";
+  title.textContent = song.song || "Unknown track";
+
+  const artist = document.createElement("p");
+  artist.className = "artist";
+  artist.textContent = song.artist || "Unknown artist";
+
+  card.append(coverWrap, title, artist);
+
+  return card;
+}
+
+async function fetchSongs(mood) {
+  const thisRequest = ++requestNumber;
+
+  moodButtons.forEach(button => {
+    button.classList.toggle("active", button.dataset.mood === mood);
+  });
+
+  const details = moodDetails[mood];
+
+  resultTitle.textContent = details.title;
+  resultSubtitle.textContent = details.subtitle;
+
+  document.getElementById("ambientOne").style.background = details.color;
+
+  analyzeBtn.disabled = true;
+  trackCount.textContent = "";
+
+  result.innerHTML = `
+    <div class="loading">
+      <div class="equalizer">
+        <span></span><span></span><span></span>
+        <span></span><span></span>
+      </div>
+      Finding your soundtrack...
+    </div>
+  `;
+
+  try {
+    const response = await fetch(
+      `${API_URL}/recommend/${encodeURIComponent(mood)}`,
+      { signal: AbortSignal.timeout(30000) }
+    );
+
+    if (!response.ok) {
+      throw new Error(`Server returned ${response.status}`);
     }
 
-    function nextSong() {
-      currentIndex = (currentIndex + 1) % songs.length;
-      displaySong();
+    const data = await response.json();
+
+    if (thisRequest !== requestNumber) return;
+
+    songs = data.results || [];
+    currentIndex = -1;
+
+    if (!songs.length) {
+      showMessage(data.message || "No playable songs found. Try another mood.");
+      return;
     }
 
-    function prevSong() {
-      currentIndex = (currentIndex - 1 + songs.length) % songs.length;
-      displaySong();
-    }
+    const grid = document.createElement("div");
+    grid.className = "song-grid";
 
-    function fetchSongs(mood) {
-      document.body.style.background = colors[mood] || "#121212";
-      result.innerHTML = `<div class="loader"></div>`;
-
-      fetch(`https://moodsync-p6x2.onrender.com/recommend/${mood}`)
-        .then(response => response.json())
-        .then(data => {
-          songs = data.results || [data];
-          currentIndex = 0;
-          displaySong();
-        });
-    }
-
-    // Manual buttons
-    buttons.forEach(button => {
-      button.addEventListener("click", () => {
-        const mood = button.getAttribute("data-mood");
-        fetchSongs(mood);
-      });
+    songs.forEach((song, index) => {
+      grid.appendChild(createSongCard(song, index));
     });
 
-    // AI Mood Detection
-    function detectMood(text) {
-      text = text.toLowerCase();
+    result.replaceChildren(grid);
 
-      if (text.includes("sad") || text.includes("lonely") || text.includes("break") || text.includes("cry") || text.includes("hurt"))   {
-        return "sad";
-      }
-      if (text.includes("calm") || text.includes("peace") || text.includes("relax") || text.includes("angry")) {
-        return "calm";
-      }
-      if (text.includes("gym") || text.includes("hype") || text.includes("energy") || text.includes("motivation")) {
-        return "energetic";
-      }
-      return "happy";
+    resultSubtitle.textContent =
+      "A collection picked for your current mood.";
+
+    trackCount.textContent = `${songs.length} TRACKS`;
+  } catch (error) {
+    if (thisRequest !== requestNumber) return;
+
+    console.error("Music request failed:", error);
+
+    showMessage(
+      "Couldn't connect to MoodSync. Make sure your backend is running."
+    );
+  } finally {
+    if (thisRequest === requestNumber) {
+      analyzeBtn.disabled = false;
     }
+  }
+}
 
-    analyzeBtn.addEventListener("click", () => {
-      const userText = moodInput.value;
-      if (!userText) return;
+// Mood button actions
+moodButtons.forEach(button => {
+  button.addEventListener("click", () => {
+    fetchSongs(button.dataset.mood);
+  });
+});
 
-      const detectedMood = detectMood(userText);
-      fetchSongs(detectedMood);
-    });
-  </script>
+// Text-based mood detection
+analyzeBtn.addEventListener("click", () => {
+  const text = moodInput.value.trim();
+
+  if (!text) {
+    moodInput.focus();
+    return;
+  }
+
+  const mood = detectMood(text);
+
+  if (!mood) {
+    resultTitle.textContent = "Tell us a little more.";
+    resultSubtitle.textContent = "We couldn't identify a mood from those words.";
+    showMessage("Try words like happy, sad, relaxed, stressed or energetic.");
+    return;
+  }
+
+  fetchSongs(mood);
+});
+
+moodInput.addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    analyzeBtn.click();
+  }
+});
+
+// Main player controls
+playBtn.addEventListener("click", async () => {
+  if (currentIndex === -1) {
+    if (songs.length) {
+      await playTrack(0);
+    }
+    return;
+  }
+
+  if (audio.paused) {
+    try {
+      await audio.play();
+    } catch (error) {
+      console.error(error);
+    }
+  } else {
+    audio.pause();
+  }
+
+  updatePlayButtons();
+});
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+  if (songs.length) {
+    playTrack((currentIndex + 1) % songs.length);
+  }
+});
+
+document.getElementById("previousBtn").addEventListener("click", () => {
+  if (songs.length) {
+    const previous = currentIndex <= 0
+      ? songs.length - 1
+      : currentIndex - 1;
+
+    playTrack(previous);
+  }
+});
+
+// Audio events
+audio.addEventListener("play", updatePlayButtons);
+audio.addEventListener("pause", updatePlayButtons);
+audio.addEventListener("ended", () => {
+  if (songs.length) {
+    playTrack((currentIndex + 1) % songs.length);
+  }
+});
+
+audio.addEventListener("timeupdate", () => {
+  if (audio.duration && Number.isFinite(audio.duration)) {
+    progress.value = (audio.currentTime / audio.duration) * 100;
+    document.getElementById("currentTime").textContent =
+      formatTime(audio.currentTime);
+
+    document.getElementById("duration").textContent =
+      formatTime(audio.duration);
+  }
+});
+
+audio.addEventListener("loadedmetadata", () => {
+  document.getElementById("duration").textContent =
+    formatTime(audio.duration);
+});
+
+progress.addEventListener("input", () => {
+  if (audio.duration && Number.isFinite(audio.duration)) {
+    audio.currentTime = (progress.value / 100) * audio.duration;
+  }
+});
+
+audio.addEventListener("error", () => {
+  console.error("Audio source could not be loaded.");
+  updatePlayButtons();
+});
+</script>
 
 </body>
 </html>
